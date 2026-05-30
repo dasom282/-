@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>그 날 zip - 청춘홈피</title>
+    <style>
+        body { background-color: #ffcce0; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: 'Gulim', sans-serif; }
+       
+        .window-frame {
+            width: 850px; background-color: #fff0f5;
+            border: 3px outset #ffb6c1; padding: 5px;
+            box-shadow: 10px 10px 20px rgba(255, 182, 193, 0.5);
+        }
+        .title-bar {
+            background: linear-gradient(90deg, #ff69b4, #ffb6c1);
+            color: #fff; padding: 5px 10px; font-weight: bold;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .window-btns { display: flex; gap: 5px; }
+        .win-btn { width: 16px; height: 16px; background: #ffc0cb; border: 1px outset #fff; cursor: pointer; }
+
+
+        .content-area { display: grid; grid-template-columns: 220px 1fr 200px; gap: 10px; padding: 15px; }
+        .panel { border: 2px inset #ffb6c1; background: #fffdfd; padding: 10px; color: #db7093; }
+       
+        /* 탭 스타일 */
+        .menu-tab { display: flex; gap: 5px; margin-bottom: 10px; border-bottom: 2px solid #ffb6c1; }
+        .tab { background: #ffc0cb; padding: 5px 10px; cursor: pointer; font-size: 13px; color: #fff; border-radius: 5px 5px 0 0; }
+        .tab.active { background: #ff69b4; font-weight: bold; }
+
+
+        /* 페이지 전환용 */
+        .content-page { display: none; }
+        .content-page.active { display: block; }
+
+
+        .profile-img { width: 180px; height: 180px; background: #ffe4e1; border: 1px solid #ffb6c1; margin-bottom: 10px; }
+        .bgm-player { margin-top: 15px; font-size: 12px; }
+        button { background: #ff69b4; color: white; border: none; padding: 3px 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+
+<div class="window-frame">
+    <div class="title-bar">
+        <span>그 날 zip - 청춘홈피</span>
+        <div class="window-btns"><div class="win-btn">_</div><div class="win-btn">□</div><div class="win-btn">×</div></div>
+    </div>
+
+
+    <div style="padding: 0 15px;">
+        <div class="menu-tab">
+            <div class="tab active" onclick="showPage('home', this)">홈</div>
+            <div class="tab" onclick="showPage('profile', this)">프로필</div>
+            <div class="tab" onclick="showPage('diary', this)">다이어리</div>
+            <div class="tab" onclick="showPage('photo', this)">사진첩</div>
+            <div class="tab" onclick="showPage('board', this)">게시판</div>
+            <div class="tab" onclick="showPage('guestbook', this)">방명록</div>
+        </div>
+    </div>
+
+
+    <div class="content-area">
+        <div class="panel">
+            <div class="profile-img" id="img-zone">사진</div>
+            <input type="file" id="up" style="display:none" onchange="preview(this)">
+            <button onclick="document.getElementById('up').click()">미니미 꾸미기</button>
+            <div class="bgm-player">
+                <strong>BGM PLAYER</strong>
+                <p id="song-name">▶ 거북이 - 비행기</p>
+                <input type="text" id="song-input" placeholder="곡 제목"> <button onclick="setSong()">설정</button>
+            </div>
+        </div>
+
+
+        <div class="panel">
+            <div id="home" class="content-page active">
+                <h3>홈</h3>
+                <p>환영합니다! 그 날의 추억을 이어가는 공간입니다.</p>
+            </div>
+            <div id="profile" class="content-page">
+                <h3>프로필</h3>
+                <p>이름: 청춘<br>자기소개: 그 시절 감성을 기록합니다.</p>
+            </div>
+            <div id="diary" class="content-page">
+                <h3>다이어리</h3>
+                <textarea style="width: 95%; height: 150px; background: transparent; border: 1px solid #ffb6c1; color: #db7093;">오늘의 일기를 작성해보세요.</textarea>
+            </div>
+            <div id="photo" class="content-page">
+                <h3>사진첩</h3>
+                <p>소중한 추억을 사진으로 남겨보세요.</p>
+            </div>
+            <div id="board" class="content-page">
+                <h3>게시판</h3>
+                <p>자유롭게 글을 남기는 게시판입니다.</p>
+            </div>
+            <div id="guestbook" class="content-page">
+                <h3>방명록</h3>
+                <div id="guestbook-list" style="height:150px; overflow-y:auto; border:1px solid #ffb6c1; margin-bottom:5px;"></div>
+                <input type="text" id="nick" placeholder="닉네임">
+                <input type="text" id="msg" placeholder="내용">
+                <button onclick="addComment()">글쓰기</button>
+            </div>
+        </div>
+
+
+        <div class="panel">
+            <h3>최근 게시물</h3>
+            <div style="font-size: 13px;">
+                <div style="margin-bottom: 5px;">다이어리 - 새로운 다짐</div>
+                <div style="margin-bottom: 5px;">사진첩 - 추억 여행</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    function showPage(pageId, tabElement) {
+        document.querySelectorAll('.content-page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        tabElement.classList.add('active');
+    }
+    function preview(input) {
+        if(input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById('img-zone').style.backgroundImage = `url(${e.target.result})`;
+                document.getElementById('img-zone').style.backgroundSize = 'cover';
+                document.getElementById('img-zone').innerText = '';
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+    function setSong() {
+        document.getElementById('song-name').innerText = "▶ " + document.getElementById('song-input').value;
+    }
+    function addComment() {
+        const nick = document.getElementById("nick").value;
+        const msg = document.getElementById("msg").value;
+        if (!nick || !msg) return;
+        const div = document.createElement("div");
+        div.innerHTML = `<strong>${nick}</strong>: ${msg}`;
+        document.getElementById("guestbook-list").prepend(div);
+    }
+</script>
+
+
+</body>
+</html>
+
